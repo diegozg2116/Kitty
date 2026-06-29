@@ -40,7 +40,7 @@
             animation: caer linear infinite;
         }
 
-        /* Colores específicos de neón para moños (Rosa) y fresas (Rojo/Verde) */
+        /* Colores específicos de neón para moños (Rosa) y fresas (Rojo) */
         .monito {
             stroke: #fff0f5;
             filter: drop-shadow(0 0 2px #ff1493) drop-shadow(0 0 8px #ff69b4);
@@ -75,11 +75,15 @@
             align-items: center;
             position: relative;
             z-index: 10; /* Por encima de la lluvia */
+            width: 100%;
+            max-width: 350px; /* Evita que se estire demasiado en PC */
+            padding: 20px;
+            box-sizing: border-box;
         }
 
         /* Placa Acrílica Rectangular */
         .panel-acrilico {
-            width: 350px;
+            width: 100%;
             height: 440px;
             background: rgba(255, 20, 147, 0.02);
             border-radius: 45px;
@@ -90,15 +94,17 @@
             justify-content: center;
             align-items: center;
             padding: 10px;
+            box-sizing: border-box;
+            transition: all 0.3s ease;
         }
 
-        /* Estilo y efecto neón sobre tu imagen PNG original */
+        /* Estilo y efecto neón sobre la imagen PNG */
         .kitty-png {
-            width: 270px; /* Tamaño perfecto y proporcional */
+            width: 80%; /* Escala fluida según el contenedor */
+            max-width: 270px;
             height: auto;
             object-fit: contain;
             display: block;
-            /* Filtros encadenados para darle el brillo neón real sin deformar */
             filter: brightness(1.2)
                     drop-shadow(0 0 2px #fff)
                     drop-shadow(0 0 8px #ff1493)
@@ -108,7 +114,8 @@
 
         /* Base física cilíndrica */
         .base-fisica {
-            width: 230px;
+            width: 70%;
+            max-width: 230px;
             height: 68px;
             background: linear-gradient(to bottom, #ffffff 0%, #e6e6e6 100%);
             border-radius: 10px 10px 40px 40px / 10px 10px 25px 25px;
@@ -118,7 +125,8 @@
             align-items: center;
             box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65),
                         inset 0 2px 3px #fff,
-                        0 -10px 25px rgba(255, 20, 147, 0.45); /* Reflejo rosa en la base */
+                        0 -10px 25px rgba(255, 20, 147, 0.45);
+            transition: all 0.3s ease;
         }
 
         .texto-marca {
@@ -128,6 +136,23 @@
             letter-spacing: 0.5px;
             text-shadow: 0 0 6px rgba(255, 20, 147, 0.4), 1px 1px 0px rgba(255, 255, 255, 0.8);
             opacity: 0.85;
+            white-space: nowrap;
+        }
+
+        /* --- ADAPTACIÓN PARA TELÉFONOS (Pantallas menores a 480px) --- */
+        @media (max-width: 480px) {
+            .panel-acrilico {
+                height: 360px; /* Reducimos la altura en pantallas pequeñas */
+                border-radius: 35px;
+            }
+
+            .base-fisica {
+                height: 55px; /* Base un poco más delgada para armonizar */
+            }
+
+            .texto-marca {
+                font-size: 18px; /* Texto ligeramente más pequeño */
+            }
         }
     </style>
 </head>
@@ -149,12 +174,13 @@
 
     <script>
         const contenedor = document.getElementById('lluvia-capa');
-        const maxElementos = 25; // Cantidad máxima de elementos en pantalla
-
-        // Trazado SVG para el Moño
-        const pathMono = '<path d="M 10 20 C 5 10, 25 5, 25 20 C 25 5, 45 10, 40 20 C 45 30, 25 35, 25 20 C 25 35, 5 30, 10 20 Z M 21 20 A 4 4 0 1 0 29 20 A 4 4 0 1 0 21 20" />';
         
-        // Trazado SVG para la Fresa (Silueta estilizada de neón)
+        // Ajustamos la cantidad máxima de elementos según el ancho de pantalla
+        // Menos elementos en celular para evitar saturar el procesador del teléfono
+        const maxElementos = window.innerWidth < 480 ? 15 : 25; 
+
+        // Trazados SVG
+        const pathMono = '<path d="M 10 20 C 5 10, 25 5, 25 20 C 25 5, 45 10, 40 20 C 45 30, 25 35, 25 20 C 25 35, 5 30, 10 20 Z M 21 20 A 4 4 0 1 0 29 20 A 4 4 0 1 0 21 20" />';
         const pathFresa = '<path d="M 10 12 C 10 5, 40 5, 40 12 C 40 25, 25 38, 25 38 C 25 38, 10 25, 10 12 Z M 20 8 L 25 14 L 30 8 M 25 5 L 25 8" />';
 
         function crearElemento() {
@@ -162,7 +188,6 @@
             const elemento = document.createElementNS(svgNS, "svg");
             elemento.setAttribute("viewBox", "0 0 50 40");
 
-            // Decidir aleatoriamente si es un moño o una fresa (50% probabilidad)
             const esFresa = Math.random() > 0.5;
             
             if (esFresa) {
@@ -173,17 +198,16 @@
                 elemento.innerHTML = pathMono;
             }
 
-            // Tamaño aleatorio para la lluvia
-            const tamano = Math.random() * 20 + 20;
+            // Tamaños de lluvia ligeramente más pequeños en móviles para mejor escala
+            const escalaBase = window.innerWidth < 480 ? 15 : 20;
+            const tamano = Math.random() * escalaBase + escalaBase;
             elemento.style.width = tamano + 'px';
             elemento.style.height = 'auto';
 
-            // Ubicación en la pantalla horizontal
             elemento.style.left = Math.random() * 100 + 'vw';
 
-            // Velocidades y retrasos aleatorios para naturalidad
             const duracion = Math.random() * 5 + 4; 
-            const retraso = Math.random() * -10; // Retraso negativo para que empiecen ya cayendo
+            const retraso = Math.random() * -10; 
             
             elemento.style.animationDuration = duracion + 's';
             elemento.style.animationDelay = retraso + 's';
@@ -191,7 +215,6 @@
             contenedor.appendChild(elemento);
         }
 
-        // Inicializar la lluvia con el ciclo de elementos
         for (let i = 0; i < maxElementos; i++) {
             crearElemento();
         }
