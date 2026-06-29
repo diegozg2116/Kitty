@@ -1,0 +1,200 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Lámpara LED Kitty Fresa con Lluvia</title>
+    <style>
+        /* Fondo oscuro de habitación */
+        body {
+            margin: 0;
+            padding: 0;
+            background-color: #08020a; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            height: 100vh;
+            overflow: hidden;
+            font-family: 'Arial Rounded MT Bold', sans-serif;
+            position: relative;
+        }
+
+        /* --- EFECTO: LLUVIA DE MOÑITOS Y FRESAS --- */
+        .contenedor-lluvia {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 1; /* Por detrás de la lámpara */
+            pointer-events: none;
+        }
+
+        .elemento-neon {
+            position: absolute;
+            top: -50px;
+            fill: none;
+            stroke-width: 4;
+            stroke-linecap: round;
+            stroke-linejoin: round;
+            animation: caer linear infinite;
+        }
+
+        /* Colores específicos de neón para moños (Rosa) y fresas (Rojo/Verde) */
+        .monito {
+            stroke: #fff0f5;
+            filter: drop-shadow(0 0 2px #ff1493) drop-shadow(0 0 8px #ff69b4);
+        }
+
+        .fresita {
+            stroke: #fff5f5;
+            filter: drop-shadow(0 0 2px #ff0000) drop-shadow(0 0 8px #ff4500);
+        }
+
+        @keyframes caer {
+            0% {
+                transform: translateY(0) rotate(0deg);
+                opacity: 0;
+            }
+            10% {
+                opacity: 0.6;
+            }
+            90% {
+                opacity: 0.6;
+            }
+            100% {
+                transform: translateY(110vh) rotate(360deg);
+                opacity: 0;
+            }
+        }
+
+        /* --- CONTENEDOR DE LA LÁMPARA --- */
+        .lampara-contenedor {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            position: relative;
+            z-index: 10; /* Por encima de la lluvia */
+        }
+
+        /* Placa Acrílica Rectangular */
+        .panel-acrilico {
+            width: 350px;
+            height: 440px;
+            background: rgba(255, 20, 147, 0.02);
+            border-radius: 45px;
+            border: 1.5px solid rgba(255, 20, 147, 0.25);
+            box-shadow: 0 0 40px rgba(255, 20, 147, 0.15), 
+                        inset 0 0 25px rgba(255, 20, 147, 0.08);
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            padding: 10px;
+        }
+
+        /* Estilo y efecto neón sobre tu imagen PNG original */
+        .kitty-png {
+            width: 270px; /* Tamaño perfecto y proporcional */
+            height: auto;
+            object-fit: contain;
+            display: block;
+            /* Filtros encadenados para darle el brillo neón real sin deformar */
+            filter: brightness(1.2)
+                    drop-shadow(0 0 2px #fff)
+                    drop-shadow(0 0 8px #ff1493)
+                    drop-shadow(0 0 20px #ff69b4)
+                    drop-shadow(0 0 35px #ff007f);
+        }
+
+        /* Base física cilíndrica */
+        .base-fisica {
+            width: 230px;
+            height: 68px;
+            background: linear-gradient(to bottom, #ffffff 0%, #e6e6e6 100%);
+            border-radius: 10px 10px 40px 40px / 10px 10px 25px 25px;
+            margin-top: -10px; 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            box-shadow: 0 15px 35px rgba(0, 0, 0, 0.65),
+                        inset 0 2px 3px #fff,
+                        0 -10px 25px rgba(255, 20, 147, 0.45); /* Reflejo rosa en la base */
+        }
+
+        .texto-marca {
+            font-size: 22px;
+            font-weight: bold;
+            color: #ff1493;
+            letter-spacing: 0.5px;
+            text-shadow: 0 0 6px rgba(255, 20, 147, 0.4), 1px 1px 0px rgba(255, 255, 255, 0.8);
+            opacity: 0.85;
+        }
+    </style>
+</head>
+<body>
+
+    <div class="contenedor-lluvia" id="lluvia-capa"></div>
+
+    <div class="lampara-contenedor">
+        
+        <div class="panel-acrilico">
+            <img class="kitty-png" src="kitty.png" alt="Hello Kitty Neón Real">
+        </div>
+
+        <div class="base-fisica">
+            <div class="texto-marca">Hello Kitty</div>
+        </div>
+
+    </div>
+
+    <script>
+        const contenedor = document.getElementById('lluvia-capa');
+        const maxElementos = 25; // Cantidad máxima de elementos en pantalla
+
+        // Trazado SVG para el Moño
+        const pathMono = '<path d="M 10 20 C 5 10, 25 5, 25 20 C 25 5, 45 10, 40 20 C 45 30, 25 35, 25 20 C 25 35, 5 30, 10 20 Z M 21 20 A 4 4 0 1 0 29 20 A 4 4 0 1 0 21 20" />';
+        
+        // Trazado SVG para la Fresa (Silueta estilizada de neón)
+        const pathFresa = '<path d="M 10 12 C 10 5, 40 5, 40 12 C 40 25, 25 38, 25 38 C 25 38, 10 25, 10 12 Z M 20 8 L 25 14 L 30 8 M 25 5 L 25 8" />';
+
+        function crearElemento() {
+            const svgNS = "http://www.w3.org/2000/svg";
+            const elemento = document.createElementNS(svgNS, "svg");
+            elemento.setAttribute("viewBox", "0 0 50 40");
+
+            // Decidir aleatoriamente si es un moño o una fresa (50% probabilidad)
+            const esFresa = Math.random() > 0.5;
+            
+            if (esFresa) {
+                elemento.setAttribute("class", "elemento-neon fresita");
+                elemento.innerHTML = pathFresa;
+            } else {
+                elemento.setAttribute("class", "elemento-neon monito");
+                elemento.innerHTML = pathMono;
+            }
+
+            // Tamaño aleatorio para la lluvia
+            const tamano = Math.random() * 20 + 20;
+            elemento.style.width = tamano + 'px';
+            elemento.style.height = 'auto';
+
+            // Ubicación en la pantalla horizontal
+            elemento.style.left = Math.random() * 100 + 'vw';
+
+            // Velocidades y retrasos aleatorios para naturalidad
+            const duracion = Math.random() * 5 + 4; 
+            const retraso = Math.random() * -10; // Retraso negativo para que empiecen ya cayendo
+            
+            elemento.style.animationDuration = duracion + 's';
+            elemento.style.animationDelay = retraso + 's';
+
+            contenedor.appendChild(elemento);
+        }
+
+        // Inicializar la lluvia con el ciclo de elementos
+        for (let i = 0; i < maxElementos; i++) {
+            crearElemento();
+        }
+    </script>
+</body>
+</html>
